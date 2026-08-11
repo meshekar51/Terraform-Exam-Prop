@@ -1,0 +1,14 @@
+# Per-service overrides. Any key absent means "inherit the policy default".
+catalogue:
+  retention:
+    logs_days: 180
+  maintenance_window: "Sat:01:00-03:00"
+mysql:
+  retention:
+    logs_days: 365
+    backups_days: 90
+  maintenance_window: "Sun:04:00-06:00"
+redis:
+  retention: {}
+frontend:
+  maintenance_window: "Wed:03:00-04:00"

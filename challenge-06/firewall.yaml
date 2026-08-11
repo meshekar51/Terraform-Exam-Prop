@@ -1,0 +1,40 @@
+# Source of truth for the platform firewall. Owned by the security team.
+# Terraform must consume this file verbatim. Do not edit it to make your code work.
+
+defaults:
+  protocol: tcp
+  description: "managed-by-terraform"
+
+groups:
+  - name: web
+    description: "Public web tier"
+    ingress:
+      - { port: 80,  cidrs: ["0.0.0.0/0"] }
+      - { port: 443, cidrs: ["0.0.0.0/0"] }
+      - { port: 22,  cidrs: ["10.60.0.0/16", "192.168.10.0/24"], description: "bastion ssh" }
+    egress:
+      - { port: 0, protocol: "-1", cidrs: ["0.0.0.0/0"] }
+
+  - name: app
+    description: "Application tier"
+    ingress:
+      - { port: 8080, source_group: web }
+      - { port: 9090, source_group: web, description: "metrics" }
+      - { port: 22,   cidrs: ["10.60.0.0/16"] }
+    egress:
+      - { port: 5432, source_group: data }
+      - { port: 443,  cidrs: ["0.0.0.0/0"], description: "package mirrors" }
+
+  - name: data
+    description: "Database tier"
+    ingress:
+      - { port: 5432, source_group: app }
+      - { port: 6379, source_group: app, description: "redis" }
+    egress: []
+
+  - name: legacy
+    description: "DO NOT CREATE - decommissioned 2024"
+    decommissioned: true
+    ingress:
+      - { port: 23, cidrs: ["0.0.0.0/0"] }
+    egress: []

@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+
+HOSTNAME="${hostname}"
+TIER="${tier}"
+
+hostnamectl set-hostname "$HOSTNAME"
+
+cat > /etc/platform.conf <<CONF
+tier=${tier}
+monitoring=${monitoring}
+peers=${join(",", peers)}
+CONF
+
+%{ if monitoring == "enabled" ~}
+dnf install -y amazon-cloudwatch-agent
+systemctl enable --now amazon-cloudwatch-agent
+%{ endif ~}
+
+%{ for idx, mount in mounts ~}
+mkfs -t xfs ${mount.device}
+mkdir -p ${mount.path}
+mount ${mount.device} ${mount.path}
+%{ endfor ~}
+
+echo "provisioned $(date -Is)" >> /var/log/platform-bootstrap.log

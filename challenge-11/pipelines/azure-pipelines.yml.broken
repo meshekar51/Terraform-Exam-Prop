@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------------------
+# This pipeline is broken in at least seven ways. Task 5 is to fix it.
+# Some faults are YAML. Some are Terraform. Some are security failures that
+# will run perfectly and still fail the challenge.
+# ---------------------------------------------------------------------------
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  TF_VERSION: latest
+  AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
+  AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+  TF_VAR_db_password: Sup3rSecret123
+
+stages:
+  - stage: Plan
+    jobs:
+      - job: plan
+        steps:
+          - script: |
+              wget https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+              unzip terraform_${TF_VERSION}_linux_amd64.zip
+              sudo mv terraform /usr/local/bin/
+            displayName: Install Terraform
+
+          - script: |
+              cd envs/$(environment)
+              terraform init
+              terraform plan
+            displayName: Plan
+
+  - stage: Apply
+    jobs:
+      - job: apply
+        steps:
+          - script: |
+              cd envs/$(environment)
+              terraform init
+              terraform apply -auto-approve
+            displayName: Apply

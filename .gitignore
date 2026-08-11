@@ -1,0 +1,17 @@
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+tfplan.json
+crash.log
+*.tfvars
+!*.tfvars.example
+.aws/
+build/
+*.zip
+persona-credentials.txt
+default-creds.txt
+app.env
+backend.hcl

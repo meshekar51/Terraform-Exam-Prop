@@ -1,0 +1,23 @@
+{
+  "retention": {
+    "prod": { "logs_days": 90, "backups_days": 35, "snapshot_hour": 2 },
+    "dev":  { "logs_days": 7,  "backups_days": 1 }
+  },
+  "network": {
+    "supernet": "10.128.0.0/12",
+    "zones": ["a", "b", "c"],
+    "envs": ["prod", "stage", "dev"]
+  },
+  "tagging": {
+    "required": ["Service", "Env", "Team", "CostCentre"],
+    "cost_centres": {
+      "commerce": "CC-1001",
+      "identity": "CC-1002",
+      "data": "CC-2001",
+      "platform": "CC-3001"
+    }
+  },
+  "maintenance": {
+    "windows": ["Mon:03:00-04:00", "Wed:03:00-04:00", "Sat:01:00-03:00"]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "rules": [
+    {
+      "name": "order-created",
+      "description": "New orders go straight to the processor",
+      "pattern": { "source": ["app.orders"], "detail-type": ["OrderCreated"] },
+      "target": "processor",
+      "enabled": true,
+      "retry": { "max_attempts": 3, "max_age_seconds": 3600 }
+    },
+    {
+      "name": "order-cancelled",
+      "pattern": { "source": ["app.orders"], "detail-type": ["OrderCancelled"] },
+      "target": "processor",
+      "enabled": true
+    },
+    {
+      "name": "payment-failed",
+      "description": "Route to DLQ-backed processor with aggressive retry",
+      "pattern": { "source": ["app.payments"], "detail-type": ["PaymentFailed"], "detail": { "amount": [{ "numeric": [">", 100] }] } },
+      "target": "processor",
+      "enabled": true,
+      "retry": { "max_attempts": 5, "max_age_seconds": 7200 }
+    },
+    {
+      "name": "legacy-sync",
+      "description": "Decommissioned. Must not be created.",
+      "pattern": { "source": ["app.legacy"] },
+      "target": "processor",
+      "enabled": false
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+hostname,tier,instance_class,az_letter,root_gb,extra_volumes,monitoring
+web-01,web,small,a,20,0,enabled
+web-02,web,small,b,20,0,enabled
+app-01,app,medium,a,30,2,enabled
+app-02,app,medium,b,30,2,disabled
+app-03,app,medium,c,30,1,enabled
+data-01,data,large,a,50,3,enabled
+legacy-01,legacy,small,a,20,0,disabled

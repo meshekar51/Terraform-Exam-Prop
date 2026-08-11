@@ -1,0 +1,18 @@
+# Publishes the module to the GitLab Terraform Module Registry on tag.
+# Copy into the module repository root as .gitlab-ci.yml
+stages: [upload]
+
+upload:
+  stage: upload
+  image:
+    name: curlimages/curl:latest
+    entrypoint: [""]          # WHY is this line here? Task 3 asks you.
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - TAG="${CI_COMMIT_TAG#v}"      # WHY the strip? Task 4 asks you.
+    - tar -czf ${MODULE_NAME}.tgz --exclude=.git --exclude=.gitlab-ci.yml .
+    - |
+      curl --fail --location --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+        --upload-file ${MODULE_NAME}.tgz \
+        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/terraform/modules/${MODULE_NAME}/${MODULE_SYSTEM}/${TAG}/file"
